@@ -2,53 +2,63 @@ using UnityEngine;
 
 public class Orb : MonoBehaviour
 {
-    [SerializeField] float lifetime = 3f;
-    [SerializeField] bool facesRightByDefault = true;
+    [SerializeField] private float lifetime = 3f;
+    [SerializeField] private bool facesRightByDefault = true;
 
-    Rigidbody2D rb;
-    SpriteRenderer spriteRenderer;
-    int enemyLayer;
-    int groundLayer;
+    private const string EnemyLayerName = "Enemies";
+    private const string GroundLayerName = "Ground";
 
-    void Awake()
+    private Rigidbody2D rb;
+    private SpriteRenderer spriteRenderer;
+    private int enemyLayer;
+    private int groundLayer;
+
+    private void Awake()
     {
         rb = GetComponent<Rigidbody2D>();
         spriteRenderer = GetComponentInChildren<SpriteRenderer>();
-        enemyLayer = LayerMask.NameToLayer("Enemies");
-        groundLayer = LayerMask.NameToLayer("Ground");
+
+        rb.freezeRotation = true;
+
+        enemyLayer = LayerMask.NameToLayer(EnemyLayerName);
+        groundLayer = LayerMask.NameToLayer(GroundLayerName);
+
+        if (enemyLayer == -1 || groundLayer == -1)
+            Debug.LogError("Orb: the 'Enemies' or 'Ground' layer doesn't exist. Check Project Settings > Tags and Layers.");
     }
 
     public void Launch(Vector2 direction, float speed)
     {
         rb.linearVelocity = direction.normalized * speed;
-
-        bool goingLeft = direction.x < 0;
-        spriteRenderer.flipX = facesRightByDefault ? goingLeft : !goingLeft;
+        FlipSprite(direction);
 
         Destroy(gameObject, lifetime);
     }
 
-    void LateUpdate()
-    {
-        transform.rotation = Quaternion.identity;
-    }
-
-    void OnTriggerEnter2D(Collider2D other)
+    private void OnTriggerEnter2D(Collider2D other)
     {
         int layer = other.gameObject.layer;
 
         if (layer == enemyLayer)
-        {
-            GameObject target = other.attachedRigidbody != null
-                ? other.attachedRigidbody.gameObject
-                : other.gameObject;
-
-            Destroy(target);
-            Destroy(gameObject);
-        }
+            HitEnemy(other);
         else if (layer == groundLayer)
-        {
             Destroy(gameObject);
-        }
+    }
+
+    private void HitEnemy(Collider2D enemyCollider)
+    {
+        // The collider may be on a child, so destroy the object that owns the Rigidbody
+        GameObject target = enemyCollider.attachedRigidbody != null
+            ? enemyCollider.attachedRigidbody.gameObject
+            : enemyCollider.gameObject;
+
+        Destroy(target);
+        Destroy(gameObject);
+    }
+
+    private void FlipSprite(Vector2 direction)
+    {
+        bool goingLeft = direction.x < 0;
+        spriteRenderer.flipX = facesRightByDefault ? goingLeft : !goingLeft;
     }
 }

@@ -5,6 +5,7 @@ TagManager:
   serializedVersion: 3
   tags:
   - Enemies
+  - Spikes
   layers:
   - Default
   - TransparentFX
@@ -13,7 +14,7 @@ TagManager:
   - Water
   - UI
   - Ground
-  - 
+  - Spikes
   - 
   - 
   - 
@@ -50,6 +51,9 @@ TagManager:
     locked: 0
   - name: Detail2
     uniqueID: 993287397
+    locked: 0
+  - name: Hazards
+    uniqueID: 248621047
     locked: 0
   - name: Sprites
     uniqueID: 4217037323

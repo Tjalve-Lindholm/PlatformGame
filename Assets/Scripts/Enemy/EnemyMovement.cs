@@ -2,26 +2,44 @@ using UnityEngine;
 
 public class EnemyMovement : MonoBehaviour
 {
+    [Header("Movement")]
     [SerializeField] private float moveSpeed = 1f;
-    [SerializeField] private LayerMask groundLayer;
-    [SerializeField] private float edgeCheckDistance = 0.5f;
     [SerializeField] private float flipCooldown = 0.2f;
 
+    [Header("Ground Check")]
+    [SerializeField] private LayerMask groundLayer;
+    [SerializeField] private float edgeCheckDistance = 0.5f;
+
+    private const float EdgeCheckOffset = 0.05f;      // How far in front of the enemy the ground check starts
+    private const float EdgeCheckHeight = 0.1f;       // How far above the feet the ray starts
+    private const float WallNormalThreshold = -0.5f;  // How directly we must hit a surface to count it as a wall
+
     private Rigidbody2D rb;
-    private Collider2D col;
+    private Collider2D enemyCollider;
     private float lastFlipTime;
 
-    void Start()
+    private float Direction => Mathf.Sign(moveSpeed);
+
+    private void Awake()
     {
         rb = GetComponent<Rigidbody2D>();
-        col = GetComponent<Collider2D>();
+        enemyCollider = GetComponent<Collider2D>();
     }
 
-    void Update()
+    private void FixedUpdate()
+    {
+        Move();
+        CheckForEdge();
+    }
+
+    private void Move()
     {
         rb.linearVelocityX = moveSpeed;
+    }
 
-        if (col.IsTouchingLayers(groundLayer) && !GroundAhead())
+    private void CheckForEdge()
+    {
+        if (enemyCollider.IsTouchingLayers(groundLayer) && !GroundAhead())
         {
             FlipHorizontalMovement();
         }
@@ -29,26 +47,35 @@ public class EnemyMovement : MonoBehaviour
 
     private bool GroundAhead()
     {
-        Bounds bounds = col.bounds;
-        float direction = Mathf.Sign(moveSpeed);
-
+        Bounds bounds = enemyCollider.bounds;
         Vector2 origin = new Vector2(
-            bounds.center.x + direction * (bounds.extents.x + 0.05f),
-            bounds.min.y + 0.1f);
+            bounds.center.x + Direction * (bounds.extents.x + EdgeCheckOffset),
+            bounds.min.y + EdgeCheckHeight);
 
         return Physics2D.Raycast(origin, Vector2.down, edgeCheckDistance, groundLayer);
     }
 
     private void OnCollisionEnter2D(Collision2D collision)
     {
+        if (HitWall(collision))
+        {
+            FlipHorizontalMovement();
+        }
+    }
+
+    private bool HitWall(Collision2D collision)
+    {
         foreach (ContactPoint2D contact in collision.contacts)
         {
-            if (contact.normal.x * Mathf.Sign(moveSpeed) < -0.5f)
+            // The contact normal points away from the surface we hit.
+            // If it points against our walking direction, we ran into a wall.
+            if (contact.normal.x * Direction < WallNormalThreshold)
             {
-                FlipHorizontalMovement();
-                break;
+                return true;
             }
         }
+
+        return false;
     }
 
     private void FlipHorizontalMovement()

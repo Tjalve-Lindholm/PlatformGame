@@ -14,9 +14,11 @@ GameObject:
   - component: {fileID: 6071769563964173544}
   - component: {fileID: 1773009669444796810}
   - component: {fileID: 4903285697926211480}
+  - component: {fileID: 8757835420385760101}
+  - component: {fileID: 2966265371119498124}
   m_Layer: 0
   m_Name: Player
-  m_TagString: Untagged
+  m_TagString: Player
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
@@ -29,9 +31,9 @@ Transform:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 2846643542254188168}
   serializedVersion: 2
-  m_LocalRotation: {x: -0, y: -0.99993354, z: -0, w: -0.011533807}
+  m_LocalRotation: {x: -0, y: -0.9999335, z: 0, w: -0.011536246}
   m_LocalPosition: {x: 1, y: 2, z: -0}
-  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_LocalScale: {x: 0.7, y: 0.8, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children:
   - {fileID: 8645947390003344343}
@@ -82,8 +84,8 @@ SpriteRenderer:
   m_AutoUVMaxAngle: 89
   m_LightmapParameters: {fileID: 0}
   m_GlobalIlluminationMeshLod: 0
-  m_SortingLayerID: 0
-  m_SortingLayer: 0
+  m_SortingLayerID: -77929973
+  m_SortingLayer: 4
   m_SortingOrder: 0
   m_MaskInteraction: 0
   m_Sprite: {fileID: -8176138205037871108, guid: bd4226f15a148ce4b8344cec5036e03e, type: 3}
@@ -168,11 +170,17 @@ MonoBehaviour:
   m_EditorClassIdentifier: '::'
   moveSpeed: 4
   jumpForce: 12
+  maxJumps: 2
   groundCheck: {fileID: 8645947390003344343}
   groundCheckRadius: 0.1
   groundLayer:
     serializedVersion: 2
     m_Bits: 64
+  acceleration: 30
+  deceleration: 10
+  coyoteTime: 0.1
+  jumpBufferTime: 0.1
+  jumpCutMultiplier: 0.5
 --- !u!70 &4903285697926211480
 CapsuleCollider2D:
   m_ObjectHideFlags: 0
@@ -207,9 +215,72 @@ CapsuleCollider2D:
   m_UsedByEffector: 0
   m_CompositeOperation: 0
   m_CompositeOrder: 0
-  m_Offset: {x: -0.041827597, y: 0.13242269}
-  m_Size: {x: 1.7249756, y: 2.5251546}
+  m_Offset: {x: 0.07420946, y: 0.104242414}
+  m_Size: {x: 1.3811392, y: 2.3630795}
   m_Direction: 0
+--- !u!61 &8757835420385760101
+BoxCollider2D:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 2846643542254188168}
+  m_Enabled: 1
+  serializedVersion: 3
+  m_Density: 1
+  m_Material: {fileID: 0}
+  m_IncludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_ExcludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_LayerOverridePriority: 0
+  m_ForceSendLayers:
+    serializedVersion: 2
+    m_Bits: 4294967295
+  m_ForceReceiveLayers:
+    serializedVersion: 2
+    m_Bits: 4294967295
+  m_ContactCaptureLayers:
+    serializedVersion: 2
+    m_Bits: 4294967295
+  m_CallbackLayers:
+    serializedVersion: 2
+    m_Bits: 4294967295
+  m_IsTrigger: 0
+  m_UsedByEffector: 0
+  m_CompositeOperation: 0
+  m_CompositeOrder: 0
+  m_Offset: {x: 0.10533117, y: -1.0803361}
+  m_SpriteTilingProperty:
+    border: {x: 0, y: 0, z: 0, w: 0}
+    pivot: {x: 0.5, y: 0.5}
+    oldSize: {x: 2.45, y: 2.79}
+    newSize: {x: 2.45, y: 2.79}
+    adaptiveTilingThreshold: 0.5
+    drawMode: 0
+    adaptiveTiling: 0
+  m_AutoTiling: 0
+  m_Size: {x: 1.1764282, y: 0.019157887}
+  m_EdgeRadius: 0.05
+--- !u!114 &2966265371119498124
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 2846643542254188168}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 6fde56292a0ae25409a84caa022ff78b, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::PlayerAttack
+  orbs: {fileID: 3138230075657806819, guid: bb015808dbd5ca445982be642d1e90e4, type: 3}
+  orbSpeed: 30
+  spawnOffset: 0.6
+  fireCooldown: 0.4
+  bounceForce: 8
 --- !u!1 &6811560935596906399
 GameObject:
   m_ObjectHideFlags: 0
